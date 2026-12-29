@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>User Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f5f8fc;
+            color: #1d2939;
+            margin: 0;
+            padding: 40px 16px;
+        }
+
+        form {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid #d9e1ec;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px auto;
+            text-align: left;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #a5b3c5;
+            border-radius: 5px;
+            font: inherit;
+        }
+
+        button {
+            width: 100%;
+            background: #2459b8;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #message {
+            min-height: 1.5em;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        a {
+            color: #2459b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome to our app!</h1>
+
+    <p>Create an account to get started.</p>
+
+    <form action="/addUser"
+          method="POST"
+          id="signupForm">
+
+        <div class="field">
+            <label for="email">Email:</label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="john@example.com"
+                   maxlength="254"
+                   autocomplete="email"
+                   required>
+        </div>
+
+        <div class="field">
+            <label for="username">Username:</label>
+
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="John Doe"
+                   maxlength="80"
+                   autocomplete="username"
+                   required>
+        </div>
+
+        <div class="field">
+            <label for="password">Password:</label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="At least 8 characters"
+                   minlength="8"
+                   maxlength="72"
+                   autocomplete="new-password"
+                   required>
+        </div>
+
+        <button type="submit" id="formBtn">
+            Sign up
+        </button>
+
+        <p id="message" role="status"></p>
+
+    </form>
+
+    <a href="/getUsers">View registered users</a>
+
+    <script>
+        const form = document.getElementById("signupForm");
+        const button = document.getElementById("formBtn");
+        const message = document.getElementById("message");
+
+        form.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            button.disabled = true;
+            message.textContent = "Registering...";
+            message.className = "";
+
+            try {
+
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: new URLSearchParams(new FormData(form))
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                message.textContent = data.message;
+                message.className = "success";
+
+            } catch (err) {
+
+                message.textContent = err.message;
+                message.className = "error";
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+        });
+    </script>
+
+</body>
+
+</html>
